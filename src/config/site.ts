@@ -1,3 +1,5 @@
+import { reactive } from 'vue'
+
 /**
  * El copy es configuración: todos los textos y datos de la marca viven acá.
  * Los componentes solo consumen y pintan.
@@ -39,7 +41,10 @@ export const photos = {
   grooming: 'animall/catalogos-2026/tienda-grooming.jpg',
 } as const
 
-export const contacts = [
+// Reactivo: applyWhatsapp() lo actualiza con los números de Configuración.
+type Contact = { key: 'fiorella' | 'americas'; label: string; name: string; phone: string; whatsapp: string }
+
+export const contacts = reactive<[Contact, Contact]>([
   {
     key: 'fiorella',
     label: 'Pedidos y asesoría',
@@ -54,9 +59,9 @@ export const contacts = [
     phone: '099 906 3810',
     whatsapp: '593999063810',
   },
-] as const
+])
 
-export type ContactKey = (typeof contacts)[number]['key']
+export type ContactKey = Contact['key']
 
 export const site = {
   name: 'Animall',
@@ -64,8 +69,6 @@ export const site = {
   description:
     'Tienda de mascotas en Plaza Las Américas. Alimento, snacks, farmacia, accesorios y grooming. Todos los productos con descuento.',
   url: 'https://animall.vercel.app',
-  // Número principal para el botón flotante y los CTA genéricos
-  whatsapp: '593984704417',
   social: {
     instagram: '',
     facebook: '',
@@ -285,7 +288,24 @@ export const site = {
   },
 } as const
 
-export function whatsappLink(message = 'Hola Animall, quiero más información', number: string = site.whatsapp): string {
+/** 593984704417 → 098 470 4417 */
+function toLocalPhone(number: string): string {
+  const local = number.startsWith('593') ? `0${number.slice(3)}` : number
+  return local.length === 10 ? `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}` : local
+}
+
+/** Pone en la web los números guardados en el panel (GET /settings). */
+export function applyWhatsapp(numbers: Partial<Record<ContactKey, string>>) {
+  for (const c of contacts) {
+    const number = numbers[c.key]
+    if (!number) continue
+    c.whatsapp = number
+    c.phone = toLocalPhone(number)
+  }
+}
+
+// El primer contacto (Fiorella) es el número principal de los CTA genéricos.
+export function whatsappLink(message = 'Hola Animall, quiero más información', number: string = contacts[0].whatsapp): string {
   if (!number) return '#'
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }

@@ -11,6 +11,7 @@ export const adminCopy = {
     dashboard: 'Panel',
     products: 'Productos',
     orders: 'Pedidos',
+    settings: 'Configuración',
     store: 'Ver tienda',
     logout: 'Cerrar sesión',
     menuLabel: 'Navegación del panel',
@@ -174,6 +175,18 @@ export const adminCopy = {
       cancelada: 'Pedido cancelado',
     } as Record<string, string>,
     greeting: (name: string, code: string) => `Hola ${name}, te escribimos de Animall por tu pedido ${code}.`,
+  },
+
+  settings: {
+    eyebrow: 'Tienda',
+    title: 'Configuración',
+    lead: 'Los números de WhatsApp que ve el cliente en la web y a los que llegan los pedidos.',
+    whatsappTitle: 'WhatsApp',
+    hint: 'Escríbelo como en el celular, por ejemplo 098 470 4417.',
+    save: 'Guardar',
+    saving: 'Guardando…',
+    saved: 'Números actualizados',
+    loadError: 'No se pudo cargar la configuración',
   },
 
   pager: {

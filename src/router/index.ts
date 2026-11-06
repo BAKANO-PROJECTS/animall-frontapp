@@ -46,6 +46,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { title: 'Pedidos', requiresAuth: true, requiresAdmin: true, bare: true },
   },
   {
+    path: '/admin/configuracion',
+    name: 'AdminSettings',
+    component: () => import('@/views/admin/AdminSettingsView.vue'),
+    meta: { title: 'Configuración', requiresAuth: true, requiresAdmin: true, bare: true },
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/views/NotFoundView.vue'),
