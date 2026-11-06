@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
-import { contacts, site, whatsappLink } from '@/config/site'
+import { activeContacts, site, whatsappLink } from '@/config/site'
 import { useBodyScroll } from '@/composables/useBodyScroll'
 
 const open = defineModel<boolean>('open', { required: true })
@@ -42,7 +42,7 @@ function onKeydown(e: KeyboardEvent) {
 
         <div class="menu__foot">
           <a
-            v-for="c in contacts"
+            v-for="c in activeContacts"
             :key="c.key"
             :href="whatsappLink(undefined, c.whatsapp)"
             class="menu__contact"

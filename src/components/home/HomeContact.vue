@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { contacts, site, whatsappLink } from '@/config/site'
+import { activeContacts, site, whatsappLink } from '@/config/site'
 import { MOTION_OK, gsap, useGsap } from '@/composables/home/useMotion'
 import TennisBall from './TennisBall.vue'
 
@@ -60,7 +60,7 @@ useGsap(root, (mm) => {
       </div>
 
       <ul class="contact__cards">
-        <li v-for="c in contacts" :key="c.key" class="contact__card">
+        <li v-for="c in activeContacts" :key="c.key" class="contact__card">
           <p class="contact__label">{{ c.label }}</p>
           <h3 class="contact__name">{{ c.name }}</h3>
           <a :href="`tel:+${c.whatsapp}`" class="contact__phone">

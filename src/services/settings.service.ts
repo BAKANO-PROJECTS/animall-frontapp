@@ -1,17 +1,17 @@
 import APIBase from './httpBase'
-import type { ContactKey } from '@/config/site'
+import type { StoreSettings } from '@/config/site'
 
-export type WhatsappNumbers = Record<ContactKey, string>
+export type SettingsInput = { whatsapp?: Partial<StoreSettings['whatsapp']>; enabled?: Partial<StoreSettings['enabled']> }
 
 class SettingsService extends APIBase {
-  async whatsapp(): Promise<WhatsappNumbers> {
-    const { data } = await this.get<{ whatsapp: WhatsappNumbers }>('settings')
-    return data.whatsapp
+  async load(): Promise<StoreSettings> {
+    const { data } = await this.get<StoreSettings>('settings')
+    return data
   }
 
-  async updateWhatsapp(input: Partial<WhatsappNumbers>): Promise<WhatsappNumbers> {
-    const { data } = await this.patch<{ whatsapp: WhatsappNumbers }>('admin/settings', { whatsapp: input })
-    return data.whatsapp
+  async update(input: SettingsInput): Promise<StoreSettings> {
+    const { data } = await this.patch<StoreSettings>('admin/settings', input)
+    return data
   }
 }
 

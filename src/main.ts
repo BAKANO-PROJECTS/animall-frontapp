@@ -3,7 +3,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { useUserStore } from './stores/user'
-import { applyWhatsapp } from './config/site'
+import { applySettings } from './config/site'
 import { settingsService } from './services/settings.service'
 import '@/styles/global.scss'
 
@@ -24,6 +24,6 @@ window.addEventListener('auth:token-expired', () => {
 })
 
 // Si falla se quedan los números de site.ts: la web no se rompe por esto.
-settingsService.whatsapp().then(applyWhatsapp).catch(() => {})
+settingsService.load().then(applySettings).catch(() => {})
 
 app.mount('#app')

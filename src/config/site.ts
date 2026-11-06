@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 
 /**
  * El copy es configuración: todos los textos y datos de la marca viven acá.
@@ -41,8 +41,8 @@ export const photos = {
   grooming: 'animall/catalogos-2026/tienda-grooming.jpg',
 } as const
 
-// Reactivo: applyWhatsapp() lo actualiza con los números de Configuración.
-type Contact = { key: 'fiorella' | 'americas'; label: string; name: string; phone: string; whatsapp: string }
+// Reactivo: applySettings() lo actualiza con lo que se guarda en Configuración.
+type Contact = { key: 'fiorella' | 'americas'; label: string; name: string; phone: string; whatsapp: string; enabled: boolean }
 
 export const contacts = reactive<[Contact, Contact]>([
   {
@@ -51,6 +51,7 @@ export const contacts = reactive<[Contact, Contact]>([
     name: 'Fiorella',
     phone: '098 470 4417',
     whatsapp: '593984704417',
+    enabled: true,
   },
   {
     key: 'americas',
@@ -58,10 +59,14 @@ export const contacts = reactive<[Contact, Contact]>([
     name: 'Plaza Las Américas',
     phone: '099 906 3810',
     whatsapp: '593999063810',
+    enabled: true,
   },
 ])
 
 export type ContactKey = Contact['key']
+
+/** Los que se muestran en la web. El panel no deja apagarlos todos. */
+export const activeContacts = computed(() => contacts.filter((c) => c.enabled))
 
 export const site = {
   name: 'Animall',
@@ -294,18 +299,25 @@ function toLocalPhone(number: string): string {
   return local.length === 10 ? `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}` : local
 }
 
-/** Pone en la web los números guardados en el panel (GET /settings). */
-export function applyWhatsapp(numbers: Partial<Record<ContactKey, string>>) {
+export type StoreSettings = { whatsapp: Record<ContactKey, string>; enabled: Record<ContactKey, boolean> }
+
+/** Pone en la web lo guardado en el panel (GET /settings). */
+export function applySettings(settings: Partial<StoreSettings>) {
   for (const c of contacts) {
-    const number = numbers[c.key]
-    if (!number) continue
-    c.whatsapp = number
-    c.phone = toLocalPhone(number)
+    const number = settings.whatsapp?.[c.key]
+    if (number) {
+      c.whatsapp = number
+      c.phone = toLocalPhone(number)
+    }
+    if (typeof settings.enabled?.[c.key] === 'boolean') c.enabled = settings.enabled[c.key]
   }
 }
 
-// El primer contacto (Fiorella) es el número principal de los CTA genéricos.
-export function whatsappLink(message = 'Hola Animall, quiero más información', number: string = contacts[0].whatsapp): string {
+// El primer número activo es el principal de los CTA genéricos.
+export function whatsappLink(
+  message = 'Hola Animall, quiero más información',
+  number: string = (activeContacts.value[0] ?? contacts[0]).whatsapp,
+): string {
   if (!number) return '#'
   return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
 }

@@ -181,12 +181,15 @@ export const adminCopy = {
   settings: {
     eyebrow: 'Tienda',
     title: 'Configuración',
-    lead: 'Los números de WhatsApp que ve el cliente en la web y a los que llegan los pedidos.',
+    lead: 'Los números de WhatsApp que ve el cliente en la web y a los que llegan los pedidos. Apaga uno para quitarlo de la web.',
     whatsappTitle: 'WhatsApp',
     hint: 'Escríbelo como en el celular, por ejemplo 098 470 4417.',
     save: 'Guardar',
     saving: 'Guardando…',
     saved: 'Números actualizados',
+    active: 'Se muestra en la web',
+    inactive: 'Oculto en la web',
+    noneActive: 'Deja al menos un número activo',
     loadError: 'No se pudo cargar la configuración',
   },
 

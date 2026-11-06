@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { art, cld, contacts, photos, site, whatsappLink } from '@/config/site'
+import { computed, ref } from 'vue'
+import { art, cld, activeContacts, contacts, photos, site, whatsappLink } from '@/config/site'
 import { MOTION_OK, gsap, useGsap } from '@/composables/home/useMotion'
 import ArtImage from './ArtImage.vue'
 
 const root = ref<HTMLElement | null>(null)
-const store = contacts.find((c) => c.key === 'americas') ?? contacts[0]
+// El local si está activo; si no, el número que quede.
+const store = computed(() => activeContacts.value.find((c) => c.key === 'americas') ?? activeContacts.value[0] ?? contacts[0])
 
 const gallery = [
   { key: 'entrada', src: photos.entrada, alt: site.visit.photos.entrada, depth: 30 },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { contacts, site } from '@/config/site'
+import { activeContacts, site } from '@/config/site'
 import { useCheckout } from '@/composables/cart/useCheckout'
 import { cartCopy } from '@/config/site'
 
@@ -49,7 +49,7 @@ const { form, errors } = useCheckout()
     <fieldset class="form__stores">
       <legend>{{ site.cart.storeLabel }}</legend>
       <label
-        v-for="contact in contacts"
+        v-for="contact in activeContacts"
         :key="contact.key"
         class="store"
         :class="{ 'store--on': form.store === contact.key }"

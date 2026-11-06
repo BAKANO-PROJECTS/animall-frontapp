@@ -1,7 +1,7 @@
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { orderService } from '@/services/order.service'
 import { useCartStore } from '@/stores/cart'
-import { contacts, type ContactKey } from '@/config/site'
+import { activeContacts, contacts, type ContactKey } from '@/config/site'
 import type { ApiError, Order } from '@/types'
 import { cartCopy } from '@/config/site'
 
@@ -10,6 +10,14 @@ export type CheckoutStep = 'cart' | 'form' | 'success'
 // Estado de módulo: la ficha de producto abre el carrito directo en el formulario.
 const step = ref<CheckoutStep>('cart')
 const form = reactive({ name: '', phone: '', note: '', store: contacts[0].key as ContactKey })
+// Si el número elegido se desactiva en el panel, pasa al primero activo.
+watch(
+  activeContacts,
+  (list) => {
+    if (list[0] && !list.some((c) => c.key === form.store)) form.store = list[0].key
+  },
+  { immediate: true },
+)
 const errors = reactive<{ name: string; phone: string; store: string; general: string }>({
   name: '',
   phone: '',
@@ -32,7 +40,7 @@ export function useCheckout() {
     errors.name = form.name.trim().length >= 2 ? '' : cartCopy.nameError
     const digits = form.phone.replace(/\D/g, '')
     errors.phone = digits.length >= 7 && digits.length <= 15 ? '' : cartCopy.phoneError
-    errors.store = contacts.some((c) => c.key === form.store) ? '' : cartCopy.storeError
+    errors.store = activeContacts.value.some((c) => c.key === form.store) ? '' : cartCopy.storeError
     errors.general = ''
     return !errors.name && !errors.phone && !errors.store
   }

@@ -1,6 +1,6 @@
-import { reactive, ref } from 'vue'
-import { applyWhatsapp, contacts } from '@/config/site'
-import { settingsService, type WhatsappNumbers } from '@/services/settings.service'
+import { computed, reactive, ref } from 'vue'
+import { applySettings, contacts, type StoreSettings } from '@/config/site'
+import { settingsService } from '@/services/settings.service'
 import { adminCopy } from '@/components/admin/adminCopy'
 import { useToastStore } from '@/stores/toast'
 import type { ApiError } from '@/types'
@@ -12,20 +12,25 @@ function toLocal(number: string): string {
 
 export function useAdminSettings() {
   const toast = useToastStore()
-  const form = reactive(Object.fromEntries(contacts.map((c) => [c.key, ''])) as WhatsappNumbers)
+  const whatsapp = reactive(Object.fromEntries(contacts.map((c) => [c.key, ''])) as StoreSettings['whatsapp'])
+  const enabled = reactive(Object.fromEntries(contacts.map((c) => [c.key, true])) as StoreSettings['enabled'])
   const loading = ref(false)
   const saving = ref(false)
   const error = ref('')
+  const noneActive = computed(() => contacts.every((c) => !enabled[c.key]))
 
-  function fill(numbers: WhatsappNumbers) {
-    for (const c of contacts) form[c.key] = toLocal(numbers[c.key] ?? '')
+  function fill(settings: StoreSettings) {
+    for (const c of contacts) {
+      whatsapp[c.key] = toLocal(settings.whatsapp[c.key] ?? '')
+      enabled[c.key] = settings.enabled[c.key] !== false
+    }
   }
 
   async function load() {
     loading.value = true
     error.value = ''
     try {
-      fill(await settingsService.whatsapp())
+      fill(await settingsService.load())
     } catch (e) {
       error.value = (e as ApiError).message
     } finally {
@@ -34,11 +39,12 @@ export function useAdminSettings() {
   }
 
   async function save() {
+    if (noneActive.value) return toast.error(adminCopy.settings.noneActive)
     saving.value = true
     try {
-      const numbers = await settingsService.updateWhatsapp({ ...form })
-      fill(numbers)
-      applyWhatsapp(numbers)
+      const settings = await settingsService.update({ whatsapp: { ...whatsapp }, enabled: { ...enabled } })
+      fill(settings)
+      applySettings(settings)
       toast.success(adminCopy.settings.saved)
     } catch (e) {
       toast.error((e as ApiError).message)
@@ -48,5 +54,5 @@ export function useAdminSettings() {
   }
 
   load()
-  return { contacts, form, loading, saving, error, load, save }
+  return { contacts, whatsapp, enabled, noneActive, loading, saving, error, load, save }
 }

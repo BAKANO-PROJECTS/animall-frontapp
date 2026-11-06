@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cld, contacts, photos, site, whatsappLink } from '@/config/site'
+import { cld, activeContacts, photos, site, whatsappLink } from '@/config/site'
 
 const year = new Date().getFullYear()
 </script>
@@ -27,7 +27,7 @@ const year = new Date().getFullYear()
         <div class="footer__col">
           <h2 class="footer__heading">{{ site.contact.eyebrow }}</h2>
           <a
-            v-for="c in contacts"
+            v-for="c in activeContacts"
             :key="c.key"
             :href="whatsappLink(undefined, c.whatsapp)"
             target="_blank"
