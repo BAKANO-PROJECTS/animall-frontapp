@@ -20,11 +20,11 @@ export function toneFor(seed: string): Tone {
   return TONES[Math.abs(hash) % TONES.length] ?? 'mint'
 }
 
-export function savingOf(v: Variant | undefined): number {
+export function savingOf(v: Pick<Variant, 'pvp' | 'pvc'> | undefined): number {
   return v ? Math.max(0, v.pvp - v.pvc) : 0
 }
 
-export function savingPercent(v: Variant | undefined): number {
+export function savingPercent(v: Pick<Variant, 'pvp' | 'pvc'> | undefined): number {
   if (!v || v.pvp <= 0) return 0
   return Math.round((savingOf(v) / v.pvp) * 100)
 }

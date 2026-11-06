@@ -130,6 +130,7 @@ export const adminCopy = {
     addVariant: 'Agregar presentación',
     removeVariant: (n: number) => `Quitar presentación ${n}`,
     pvcHigher: 'El precio Animall es mayor que el de la funda',
+    discount: (p: number) => `La tienda muestra -${p}% de descuento`,
     imageDrop: 'Arrastra una foto aquí o toca para elegirla',
     imageHint: 'JPG, PNG o WEBP, máximo 10 MB',
     imageChange: 'Cambiar foto',

@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { adminCopy } from '@/components/admin/adminCopy'
 import type { VariantRow } from '@/composables/admin/useProductForm'
+import { dollarsToCents } from '@/composables/admin/adminFormat'
+import { savingPercent } from '@/composables/catalog/productMedia'
 
 defineProps<{ rows: VariantRow[]; warn: (row: VariantRow) => boolean }>()
 const emit = defineEmits<{ add: []; remove: [key: number] }>()
 const copy = adminCopy.editor
+
+// Misma cuenta que la tarjeta de la tienda: el % no se guarda, sale de los dos precios.
+function percentOf(row: VariantRow): number {
+  const pvp = dollarsToCents(row.pvp)
+  const pvc = dollarsToCents(row.pvc)
+  return pvp === null || pvc === null ? 0 : savingPercent({ pvp, pvc })
+}
 </script>
 
 <template>
@@ -47,6 +56,9 @@ const copy = adminCopy.editor
           </div>
           <p v-if="warn(row)" :id="`v-warn-${row.key}`" class="variants__warn" role="status">
             <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ copy.pvcHigher }}
+          </p>
+          <p v-else-if="percentOf(row) > 0" class="variants__discount" aria-live="polite">
+            <i class="fa-solid fa-tag" aria-hidden="true"></i> {{ copy.discount(percentOf(row)) }}
           </p>
         </div>
         <button
@@ -159,6 +171,14 @@ const copy = adminCopy.editor
       padding-left: 1.6rem;
       font-variant-numeric: tabular-nums;
     }
+  }
+
+  &__discount {
+    flex: 1 1 100%;
+    @include flex(row, center, flex-start, 0.45rem);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: $ink-soft;
   }
 
   &__warn {
