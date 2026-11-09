@@ -154,8 +154,11 @@ export function useProductForm() {
         ? await adminService.updateProduct(productId.value, payload)
         : await adminService.createProduct(payload)
       productId.value = product._id
-      // La marca nueva queda disponible para el siguiente producto sin recargar.
+      // La marca o categoría nueva queda disponible para el siguiente producto sin recargar.
       if (product.brand && !suggestions.brands.includes(product.brand)) suggestions.brands.push(product.brand)
+      if (product.category && !suggestions.categories.includes(product.category)) {
+        suggestions.categories.push(product.category)
+      }
       if (pendingFile.value) {
         try {
           product = await adminService.uploadImage(product._id, pendingFile.value)

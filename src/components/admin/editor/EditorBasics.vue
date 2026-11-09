@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed } from 'vue'
 import { site } from '@/config/site'
 import { adminCopy } from '@/components/admin/adminCopy'
+import AdminCombo from '@/components/admin/AdminCombo.vue'
 import AdminSwitch from '@/components/admin/AdminSwitch.vue'
 import type { ProductForm } from '@/composables/admin/useProductForm'
 import type { CatalogKey } from '@/types'
@@ -12,19 +13,22 @@ const copy = adminCopy.editor
 const f = props.form
 const catalogs: CatalogKey[] = ['general', 'super-premium']
 
-// La marca del producto puede no estar en las sugerencias (producto oculto, marca recién creada).
-const brands = computed(() => [...new Set([...props.suggestions.brands, f.brand].filter(Boolean))])
-const addingBrand = ref(false)
-const brandInput = ref<HTMLInputElement | null>(null)
-const NEW_BRAND = '__nueva__'
+// La marca o categoría del producto puede no estar en las sugerencias (producto oculto, recién creada).
+const withCurrent = (list: string[], current: string) => [...new Set([...list, current].filter(Boolean))]
+const brands = computed(() => withCurrent(props.suggestions.brands, f.brand))
+const categories = computed(() => withCurrent(props.suggestions.categories, f.category))
 
-async function onBrandPick(e: Event) {
-  const value = (e.target as HTMLSelectElement).value
-  if (value !== NEW_BRAND) return void (f.brand = value)
-  f.brand = ''
-  addingBrand.value = true
-  await nextTick()
-  brandInput.value?.focus()
+// El orden interno es un número; en el panel se elige con tres posiciones claras.
+const FIRST = -1
+const LAST = 100000
+type Position = 'first' | 'normal' | 'last'
+const positions: Position[] = ['first', 'normal', 'last']
+const position = computed<Position>(() => (f.sortIndex < 0 ? 'first' : f.sortIndex >= LAST ? 'last' : 'normal'))
+// "Normal" devuelve al producto el lugar que tenía al abrir el editor.
+const normalIndex = position.value === 'normal' ? f.sortIndex : 0
+
+function setPosition(key: Position) {
+  f.sortIndex = key === 'first' ? FIRST : key === 'last' ? LAST : normalIndex
 }
 
 function toggleCatalog(key: CatalogKey) {
@@ -43,22 +47,15 @@ function toggleCatalog(key: CatalogKey) {
 
     <div class="basics__field">
       <label for="ed-brand">{{ copy.brand }}</label>
-      <select v-if="!addingBrand" id="ed-brand" :value="f.brand" @change="onBrandPick">
-        <option value="">{{ copy.brandNone }}</option>
-        <option v-for="b in brands" :key="b" :value="b">{{ b }}</option>
-        <option :value="NEW_BRAND">+ {{ copy.brandNew }}</option>
-      </select>
-      <template v-else>
-        <input
-          id="ed-brand"
-          ref="brandInput"
-          v-model="f.brand"
-          type="text"
-          autocomplete="off"
-          :placeholder="copy.brandNewPlaceholder"
-        />
-        <button type="button" class="basics__link" @click="addingBrand = false">{{ copy.brandPick }}</button>
-      </template>
+      <AdminCombo
+        id="ed-brand"
+        v-model="f.brand"
+        :options="brands"
+        :placeholder="copy.brandPlaceholder"
+        :hint="copy.brandHint"
+        :clear-label="copy.brandClear"
+        :add-label="copy.brandAdd"
+      />
     </div>
     <div class="basics__field">
       <label for="ed-manufacturer">{{ copy.manufacturer }}</label>
@@ -67,17 +64,15 @@ function toggleCatalog(key: CatalogKey) {
 
     <div class="basics__field basics__field--full">
       <label for="ed-category">{{ copy.category }}</label>
-      <input
+      <AdminCombo
         id="ed-category"
         v-model="f.category"
-        type="text"
-        list="ed-categories"
-        autocomplete="off"
-        :placeholder="copy.categoryHint"
+        :options="categories"
+        :placeholder="copy.categoryPlaceholder"
+        :hint="copy.categoryHint"
+        :clear-label="copy.categoryClear"
+        :add-label="copy.categoryAdd"
       />
-      <datalist id="ed-categories">
-        <option v-for="c in suggestions.categories" :key="c" :value="c" />
-      </datalist>
     </div>
 
     <div class="basics__field">
@@ -108,16 +103,27 @@ function toggleCatalog(key: CatalogKey) {
         {{ copy.catalogLabels[key] }}
       </button>
     </fieldset>
-    <div class="basics__field">
-      <label for="ed-sort">{{ copy.sortIndex }}</label>
-      <input id="ed-sort" v-model.number="f.sortIndex" type="number" inputmode="numeric" />
-      <small class="basics__hint">{{ copy.sortIndexHint }}</small>
-    </div>
+    <fieldset class="basics__field basics__catalogs">
+      <legend>{{ copy.position }}</legend>
+      <button
+        v-for="key in positions"
+        :key="key"
+        type="button"
+        class="basics__chip"
+        :class="{ 'is-on': position === key }"
+        :aria-pressed="position === key"
+        @click="setPosition(key)"
+      >
+        {{ copy.positionLabels[key] }}
+      </button>
+      <small class="basics__hint">{{ copy.positionHints[position] }}</small>
+    </fieldset>
 
     <div class="basics__field basics__field--full basics__switches">
       <h3 class="basics__title">{{ copy.sectionVisibility }}</h3>
       <AdminSwitch v-model="f.isPublished" :label="copy.isPublished" show-label />
       <AdminSwitch v-model="f.isFeatured" :label="copy.isFeatured" show-label />
+      <small class="basics__hint">{{ copy.isFeaturedHint }}</small>
     </div>
   </section>
 </template>
@@ -175,16 +181,9 @@ function toggleCatalog(key: CatalogKey) {
     }
   }
 
-  &__link {
-    min-height: 44px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: $ink-soft;
-    text-decoration: underline;
-  }
-
   &__hint {
     display: block;
+    flex: 1 1 100%;
     margin-top: 0.3rem;
     font-size: 0.74rem;
     color: $ink-muted;
