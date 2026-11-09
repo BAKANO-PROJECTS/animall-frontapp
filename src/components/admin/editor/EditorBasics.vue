@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed, nextTick, ref } from 'vue'
 import { site } from '@/config/site'
 import { adminCopy } from '@/components/admin/adminCopy'
 import AdminSwitch from '@/components/admin/AdminSwitch.vue'
@@ -10,6 +11,21 @@ const props = defineProps<{ form: ProductForm['form']; suggestions: ProductForm[
 const copy = adminCopy.editor
 const f = props.form
 const catalogs: CatalogKey[] = ['general', 'super-premium']
+
+// La marca del producto puede no estar en las sugerencias (producto oculto, marca recién creada).
+const brands = computed(() => [...new Set([...props.suggestions.brands, f.brand].filter(Boolean))])
+const addingBrand = ref(false)
+const brandInput = ref<HTMLInputElement | null>(null)
+const NEW_BRAND = '__nueva__'
+
+async function onBrandPick(e: Event) {
+  const value = (e.target as HTMLSelectElement).value
+  if (value !== NEW_BRAND) return void (f.brand = value)
+  f.brand = ''
+  addingBrand.value = true
+  await nextTick()
+  brandInput.value?.focus()
+}
 
 function toggleCatalog(key: CatalogKey) {
   f.catalogs = f.catalogs.includes(key) ? f.catalogs.filter((c) => c !== key) : [...f.catalogs, key]
@@ -27,10 +43,22 @@ function toggleCatalog(key: CatalogKey) {
 
     <div class="basics__field">
       <label for="ed-brand">{{ copy.brand }}</label>
-      <input id="ed-brand" v-model="f.brand" type="text" list="ed-brands" autocomplete="off" />
-      <datalist id="ed-brands">
-        <option v-for="b in suggestions.brands" :key="b" :value="b" />
-      </datalist>
+      <select v-if="!addingBrand" id="ed-brand" :value="f.brand" @change="onBrandPick">
+        <option value="">{{ copy.brandNone }}</option>
+        <option v-for="b in brands" :key="b" :value="b">{{ b }}</option>
+        <option :value="NEW_BRAND">+ {{ copy.brandNew }}</option>
+      </select>
+      <template v-else>
+        <input
+          id="ed-brand"
+          ref="brandInput"
+          v-model="f.brand"
+          type="text"
+          autocomplete="off"
+          :placeholder="copy.brandNewPlaceholder"
+        />
+        <button type="button" class="basics__link" @click="addingBrand = false">{{ copy.brandPick }}</button>
+      </template>
     </div>
     <div class="basics__field">
       <label for="ed-manufacturer">{{ copy.manufacturer }}</label>
@@ -145,6 +173,14 @@ function toggleCatalog(key: CatalogKey) {
       border-color: $night;
       color: $accent;
     }
+  }
+
+  &__link {
+    min-height: 44px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: $ink-soft;
+    text-decoration: underline;
   }
 
   &__hint {
