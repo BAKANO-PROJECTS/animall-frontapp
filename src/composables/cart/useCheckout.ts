@@ -4,6 +4,7 @@ import { useCartStore } from '@/stores/cart'
 import { activeContacts, contacts, type ContactKey } from '@/config/site'
 import type { ApiError, Order } from '@/types'
 import { cartCopy } from '@/config/site'
+import { metaContext, track } from '@/utils/metaPixel'
 
 export type CheckoutStep = 'cart' | 'form' | 'success'
 
@@ -64,12 +65,25 @@ export function useCheckout() {
   async function submit() {
     if (sending.value || !validate()) return
     sending.value = true
+    const meta = metaContext()
     try {
       const data = await orderService.create({
         customer: { name: form.name.trim(), phone: form.phone.trim(), note: form.note.trim() },
         store: form.store,
         items: cart.items.map((i) => ({ slug: i.slug, size: i.size, qty: i.qty })),
+        meta,
       })
+      track(
+        'Purchase',
+        {
+          currency: 'USD',
+          value: data.order.total / 100,
+          content_type: 'product',
+          content_ids: data.order.items.map((i) => i.slug),
+          num_items: data.order.items.reduce((n, i) => n + i.qty, 0),
+        },
+        meta.eventId,
+      )
       order.value = data.order
       whatsappUrl.value = data.whatsappUrl
       cart.clear()

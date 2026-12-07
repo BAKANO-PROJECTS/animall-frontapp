@@ -6,6 +6,9 @@ import { useUserStore } from './stores/user'
 import { applySettings } from './config/site'
 import { settingsService } from './services/settings.service'
 import '@/styles/global.scss'
+import { initPixel } from './utils/metaPixel'
+
+initPixel()
 
 const app = createApp(App)
 const pinia = createPinia()

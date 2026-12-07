@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { site } from '@/config/site'
+import { track } from '@/utils/metaPixel'
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -93,6 +94,7 @@ router.beforeEach(async (to) => {
 })
 
 router.afterEach((to) => {
+  track('PageView')
   const title = to.meta.title as string | undefined
   document.title = title && title !== site.name ? `${title} — ${site.name}` : `${site.name} · ${site.tagline}`
 })

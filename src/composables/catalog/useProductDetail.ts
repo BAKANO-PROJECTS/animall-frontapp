@@ -1,6 +1,7 @@
 import { ref, watch, type Ref } from 'vue'
 import { productService } from '@/services/product.service'
 import { site } from '@/config/site'
+import { track } from '@/utils/metaPixel'
 import type { ApiError, Product } from '@/types'
 
 export function useProductDetail(slug: Ref<string>) {
@@ -22,6 +23,14 @@ export function useProductDetail(slug: Ref<string>) {
       product.value = data.product
       related.value = data.related ?? []
       document.title = `${data.product.name} — ${site.name}`
+      const v = data.product.variants[0]
+      track('ViewContent', {
+        content_ids: [data.product.slug],
+        content_name: data.product.name,
+        content_type: 'product',
+        currency: 'USD',
+        value: v ? v.pvc / 100 : 0,
+      })
     } catch (e) {
       if (id !== request) return
       product.value = null

@@ -128,6 +128,7 @@ export interface CreateOrderInput {
   customer: { name: string; phone: string; note: string }
   store: string
   items: { slug: string; size: string; qty: number }[]
+  meta?: { eventId: string; fbp?: string; fbc?: string; url: string }
 }
 
 export interface AdminStats {
