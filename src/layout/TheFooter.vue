@@ -43,8 +43,14 @@ const year = new Date().getFullYear()
 
     <p class="footer__word" aria-hidden="true">{{ site.name }}</p>
 
+    <p class="footer__company">
+      {{ site.footer.brandOf }} {{ site.company.legalName }} · RUC {{ site.company.ruc }} · {{ site.company.address }} ·
+      <a :href="site.company.phoneHref">{{ site.company.phone }}</a>
+    </p>
+
     <div class="footer__bottom">
       <p>© {{ year }} {{ site.footer.rights }}</p>
+      <RouterLink to="/legal" class="footer__admin">{{ site.footer.legal }}</RouterLink>
       <RouterLink to="/login" class="footer__admin">{{ site.footer.admin }}</RouterLink>
       <p>
         {{ site.footer.madeBy }}
@@ -140,6 +146,20 @@ $rule: 1px solid rgba($accent-deep, 0.35);
     letter-spacing: -0.01em;
     margin-bottom: -0.04em;
     user-select: none;
+  }
+
+  &__company {
+    @include container(1320px);
+    border-top: $rule;
+    padding-block: 1rem;
+    font-size: $text-xs;
+    color: $ink-soft;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 
   &__bottom {

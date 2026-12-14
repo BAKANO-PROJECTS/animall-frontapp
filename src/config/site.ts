@@ -216,8 +216,64 @@ export const site = {
 
   promise: 'Todos los productos cuentan con descuento',
 
+  // Datos tal cual el certificado de RUC del SRI: Meta los compara letra por letra
+  // en la verificación del portafolio comercial.
+  company: {
+    legalName: 'SOLUCIONES EN DISTRIBUCIÓN Y TRADE MARKETING SOLDISTRADE CIA. LTDA',
+    ruc: '1792017386001',
+    address: 'Alejandro Machuca OE2-375 y Av. 5 de Junio, Santa Ana, La Magdalena, Quito, Pichincha, Ecuador',
+    phone: '02 265 2905',
+    phoneHref: 'tel:+59322652905',
+    web: 'https://animall.ec',
+  },
+
+  legal: {
+    title: 'Información legal',
+    eyebrow: 'Empresa y privacidad',
+    lead: 'Animall es una marca comercial de la empresa que figura abajo, responsable de la tienda y de este sitio web.',
+    companyTitle: 'Datos de la empresa',
+    rows: {
+      brand: 'Marca comercial',
+      legalName: 'Razón social',
+      ruc: 'RUC',
+      address: 'Domicilio',
+      phone: 'Teléfono',
+      web: 'Sitio web',
+    },
+    privacyTitle: 'Política de privacidad',
+    updated: 'Última actualización: 14 de diciembre de 2026',
+    privacy: [
+      {
+        title: 'Quién es responsable de tus datos',
+        text: 'El responsable del tratamiento es SOLUCIONES EN DISTRIBUCIÓN Y TRADE MARKETING SOLDISTRADE CIA. LTDA (RUC 1792017386001), que opera la marca Animall. Tratamos tus datos conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador.',
+      },
+      {
+        title: 'Qué datos recogemos',
+        text: 'Cuando envías un pedido desde la web guardamos tu nombre, tu teléfono, la nota que escribas y los productos del pedido. Si nos escribes por WhatsApp, recibimos los datos que compartas en esa conversación. También usamos el píxel de Meta, que registra cómo navegas el sitio (páginas vistas, productos agregados al carrito y pedidos enviados).',
+      },
+      {
+        title: 'Para qué los usamos',
+        text: 'Para confirmar disponibilidad, coordinar la entrega o el retiro de tu pedido y responder tus consultas. La información del píxel de Meta la usamos para medir y mejorar nuestros anuncios en Facebook e Instagram.',
+      },
+      {
+        title: 'Con quién los compartimos',
+        text: 'No vendemos tus datos. Solo los comparten los servicios que hacen funcionar la tienda: WhatsApp para atender tu pedido, Meta para la medición de anuncios y los proveedores que alojan este sitio. No los cedemos a nadie más salvo obligación legal.',
+      },
+      {
+        title: 'Cuánto tiempo los guardamos',
+        text: 'Conservamos los datos de tus pedidos mientras sean necesarios para atenderte y para cumplir nuestras obligaciones contables y tributarias.',
+      },
+      {
+        title: 'Tus derechos',
+        text: 'Puedes pedir acceso, corrección, eliminación u oposición al uso de tus datos, y la portabilidad de los mismos, llamando al 02 265 2905 o escribiéndonos por WhatsApp. Respondemos en el plazo que fija la ley.',
+      },
+    ],
+  },
+
   footer: {
     tagline: 'Te ayudamos a consentir a tu mascota',
+    legal: 'Información legal y privacidad',
+    brandOf: 'Animall es una marca de',
     menuTitle: 'Menú',
     admin: 'Panel admin',
     rights: 'Animall. Todos los derechos reservados.',

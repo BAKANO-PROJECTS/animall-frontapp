@@ -23,6 +23,12 @@ const routes: Array<RouteRecordRaw> = [
     meta: { title: 'Producto' },
   },
   {
+    path: '/legal',
+    name: 'Legal',
+    component: () => import('@/views/LegalView.vue'),
+    meta: { title: 'Información legal y privacidad' },
+  },
+  {
     path: '/login',
     name: 'Login',
     component: () => import('@/views/LoginView.vue'),
